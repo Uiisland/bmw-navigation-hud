@@ -1,0 +1,22 @@
+[Unit]
+Description=G38 HUD crop control
+RequiresMountsFor=/var/opt
+After=local-fs.target winston.service cluster-render.socket nftables.service
+
+[Service]
+Type=simple
+User=hmi_5000
+Group=tm_oap_app
+SupplementaryGroups=video mgu_ufipc
+RuntimeDirectory=g38-hud
+RuntimeDirectoryMode=0750
+ExecStartPre=+/bin/sh -c 'mkdir -p /var/opt/g38-hud-settings && chown hmi_5000:tm_oap_app /var/opt/g38-hud-settings && chmod 0700 /var/opt/g38-hud-settings'
+ExecStartPre=-+/usr/bin/node /var/opt/g38-hud-capture/current/g38PhoneFirewall.js open
+ExecStopPost=-+/usr/bin/node /var/opt/g38-hud-capture/current/g38PhoneFirewall.js close
+ExecStart=/usr/bin/node /var/opt/g38-hud-capture/current/daemon.js
+NoNewPrivileges=yes
+UMask=0007
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

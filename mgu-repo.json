@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "kai_g38_hud",
+      "kind": "app",
+      "path": "app",
+      "build": "unit",
+      "title": "BMW 导航 HUD",
+      "mguHmi": ["ID7"],
+      "requires": { "g38-hud-capture": "0.3.39" }
+    },
+    {
+      "id": "g38-hud-capture",
+      "kind": "tool",
+      "path": "tool",
+      "title": "BMW Navigation HUD Service",
+      "mguHmi": ["ID7"],
+      "requires": { "cluster-render": "0.4.1" },
+      "optional": true,
+      "uninstallable": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "instruction": "进入春风路",
+    "direction": "left",
+    "distance": { "text": "120", "unit": "m" },
+    "remaining": { "text": "8.6", "unit": "km" },
+    "duration": "18 分",
+    "eta": "18:30"
+  },
+  {
+    "instruction": "进入春风路",
+    "direction": "left",
+    "distance": { "text": "35", "unit": "m" },
+    "remaining": { "text": "8.5", "unit": "km" },
+    "duration": "18 分",
+    "eta": "18:30"
+  }
+]

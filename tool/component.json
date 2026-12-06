@@ -1,0 +1,181 @@
+{
+  "id": "g38-hud-capture",
+  "kind": "tool",
+  "version": "0.3.39",
+  "title": "BMW Navigation HUD Service",
+  "description": "Local center display capture and HUD crop rendering",
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "cluster-render": "0.4.1"
+  },
+  "uninstallable": true,
+  "files": [
+    {
+      "path": "daemon.js",
+      "from": "files/daemon.js",
+      "mode": "0644",
+      "sha256": "64f44bbbd03ca440bfd422b6bcee242fdde77a5723f5f4e451e1f0a7684beec2"
+    },
+    {
+      "path": "frameAdapter.cjs",
+      "from": "files/frameAdapter.cjs",
+      "mode": "0644",
+      "sha256": "91b67888bf9cc39630fd52f03c2e43012cbff646318b88c8ac775ad9395c7300"
+    },
+    {
+      "path": "g38CenterFrame.cjs",
+      "from": "files/g38CenterFrame.cjs",
+      "mode": "0644",
+      "sha256": "a4e9c848690b3f3944a4e4db9f96ea3f3489b1b20b0a5865ae51c32b3ff1c876"
+    },
+    {
+      "path": "g38HudControls.cjs",
+      "from": "files/g38HudControls.cjs",
+      "mode": "0644",
+      "sha256": "de3e8f6851ada2c1633f7e38e90495fab8a8dafb6a3e114e0bff497436ff8a98"
+    },
+    {
+      "path": "g38HudData.cjs",
+      "from": "files/g38HudData.cjs",
+      "mode": "0644",
+      "sha256": "28a2d7ee6d67458b72d50d369181d3cf3955cf36b57e1c2794027044d73a35c1"
+    },
+    {
+      "path": "g38HudLayers.cjs",
+      "from": "files/g38HudLayers.cjs",
+      "mode": "0644",
+      "sha256": "133ff390e86c26ef3cf62bcf8c5af30f9a84edfccbeb09d803a8c7032fe9f0cf"
+    },
+    {
+      "path": "g38HudMenu.cjs",
+      "from": "files/g38HudMenu.cjs",
+      "mode": "0644",
+      "sha256": "f1fda9f09c3b4088d1b69b2b56236ac314adfb9d98380e40ec09e9726bee4598"
+    },
+    {
+      "path": "g38HudRuntime.cjs",
+      "from": "files/g38HudRuntime.cjs",
+      "mode": "0644",
+      "sha256": "197539c916b70b6f82edaa796e92924573f0a46eaeeeb5f66dad1584f0066568"
+    },
+    {
+      "path": "g38HudSettings.cjs",
+      "from": "files/g38HudSettings.cjs",
+      "mode": "0644",
+      "sha256": "a3161bd6d9eee555f999891b0f59e6e2dda98a27a314fdf66564592ecc4f502f"
+    },
+    {
+      "path": "g38HudText.cjs",
+      "from": "files/g38HudText.cjs",
+      "mode": "0644",
+      "sha256": "e9f947a4e315ef2d0c01f3f160815938cbac2b5d8f817e628fe6bfa18c38e651"
+    },
+    {
+      "path": "g38HudVideo.cjs",
+      "from": "files/g38HudVideo.cjs",
+      "mode": "0644",
+      "sha256": "cb6448ebe2e66b21de996f5a76f3e5724ab2b4aed64a5afcf6e039338107db38"
+    },
+    {
+      "path": "g38PhoneCalibration.cjs",
+      "from": "files/g38PhoneCalibration.cjs",
+      "mode": "0644",
+      "sha256": "02b46b00d60d59a64c88a07a48433cce413f5231a132a44fd916a614f45b36b1"
+    },
+    {
+      "path": "g38PhoneFirewall.js",
+      "from": "files/g38PhoneFirewall.js",
+      "mode": "0644",
+      "sha256": "61b370538b2af5394c4d5e21231a6c3005e37429a21ff26847f7f2935840714d"
+    },
+    {
+      "path": "g38SecondMap.cjs",
+      "from": "files/g38SecondMap.cjs",
+      "mode": "0644",
+      "sha256": "41666684ff1ac91cab732598f107cb6c325170678d6fff3de49433a7b37008be"
+    },
+    {
+      "path": "hudPresenceMatcher.js",
+      "from": "files/hudPresenceMatcher.js",
+      "mode": "0644",
+      "sha256": "aaae6f802d4c72366ac43c870323d9ba1537f9e74cc224e48598c0b0c65bc2be"
+    },
+    {
+      "path": "laneDividers.cjs",
+      "from": "files/laneDividers.cjs",
+      "mode": "0644",
+      "sha256": "453572ce60697909887ef592b7591bfcf5f0be74557e76f3aca7c4e140b2409b"
+    },
+    {
+      "path": "laneMatte.js",
+      "from": "files/laneMatte.js",
+      "mode": "0644",
+      "sha256": "ea721dbaab3d542be8379db66ea363b434c945721eda7a7e5902bbbb99337392"
+    },
+    {
+      "path": "maneuver-icons.json",
+      "from": "files/maneuver-icons.json",
+      "mode": "0644",
+      "sha256": "490a45f2feb9588f414787528e2bfb3ed78b4e664960714a31188c339432548b"
+    },
+    {
+      "path": "nav-replay.json",
+      "from": "files/nav-replay.json",
+      "mode": "0644",
+      "sha256": "b9b1fd3ead0d1e3ec5379a29eb508b235ab8b9bbfc1ae7104b9339e72c504796"
+    },
+    {
+      "path": "noto-sc-g38.bin",
+      "from": "files/noto-sc-g38.bin",
+      "mode": "0644",
+      "sha256": "e67c5833de8a45f12b01961099510c39e4036aac238a745a613bc70815aa451d"
+    },
+    {
+      "path": "OFL-NotoSansSC.txt",
+      "from": "files/OFL-NotoSansSC.txt",
+      "mode": "0644",
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
+    },
+    {
+      "path": "phone-calibration.html",
+      "from": "files/phone-calibration.html",
+      "mode": "0644",
+      "sha256": "8823ddab1b8aeee2b0120ced55a68d7eed170dacf782d943b1c33a827b683d0e"
+    },
+    {
+      "path": "replay-junction.rgba",
+      "from": "files/replay-junction.rgba",
+      "mode": "0644",
+      "sha256": "0d0ef6dc3560f8a646ec3197338ac0420b40654cac349ad5d8b4dcd49eed71a9"
+    },
+    {
+      "path": "serviceDetector.js",
+      "from": "files/serviceDetector.js",
+      "mode": "0644",
+      "sha256": "999e12459bfade9494c65c4218209282f76891964d83c2f4aa8922ce256c3b30"
+    },
+    {
+      "path": "trip-icons.json",
+      "from": "files/trip-icons.json",
+      "mode": "0644",
+      "sha256": "fc39e8eaefaaa6e08c4d4e1d83db9b509774ed2542218e624ae7af93cb2b89dc"
+    }
+  ],
+  "units": [
+    {
+      "name": "g38-hud-capture.service",
+      "from": "units/g38-hud-capture.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "g38-hud-capture.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "restart": [
+    "g38-hud-capture.service"
+  ]
+}

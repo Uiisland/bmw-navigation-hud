@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.3.0",
+  "application": {
+    "uuid": "26d4d80d-62c0-42df-a5df-a305f7657f4e",
+    "type": "OnlineApp",
+    "name": "kai_g38_hud",
+    "vendor": "Kai",
+    "version": "0.3.39",
+    "defaultLanguage": "en_GB",
+    "uiDescriptions": [
+      {
+        "applicationFilePath": "./uiDescriptions/ID7/application.xml",
+        "uiDescriptionFilePath": "./uiDescriptions/ID7/uiDescription.json",
+        "hmi": [
+          "ID7"
+        ]
+      }
+    ],
+    "stringBundleUuid": "94dadbad-5b9c-4ca9-a4b3-39913c7fab76",
+    "resourceBundleUuid": "f53246d7-38a0-42da-8caa-bafd785fbf00",
+    "variantGroups": [
+      {
+        "stringsPath": "./variantGroups/Common/texts",
+        "resourcesPath": "./variantGroups/Common/images",
+        "hmi": [
+          "ID7"
+        ],
+        "brands": [
+          "BMW"
+        ]
+      }
+    ],
+    "entryPoints": [
+      {
+        "name": "kai_g38_hud",
+        "uuid": "60bc12db-485d-4816-9426-fe70fa9b5455",
+        "textId": "SID_G38_TITLE",
+        "icon": "g38hud.png",
+        "insertionStateId": 20974,
+        "insertionFocusId": 2,
+        "insertionMode": "INSERT_BELOW",
+        "insertionOrder": 0,
+        "insertionPriority": 0,
+        "previewType": "NONE",
+        "bookmarkable": true,
+        "private": null,
+        "appearance": "DEFAULT",
+        "isGroupHeader": false,
+        "insertionGroup": 0
+      }
+    ]
+  }
+}

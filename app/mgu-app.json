@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "kai_g38_hud",
+  "version": "0.3.39",
+  "tree": "package",
+  "modules": [
+    "src/app.js",
+    "src/navigation.js",
+    "src/qr.js",
+    "src/qrcodegen.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging"
+  ],
+  "mguHmi": [
+    "ID7"
+  ]
+}

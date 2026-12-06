@@ -1,0 +1,38 @@
+{
+  "name": "kai_g38_hud",
+  "version": "0.3.39",
+  "description": "CarPlay 导航数据与高德图像引导 HUD",
+  "main": "javascript/runner.js",
+  "private": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "mguAppStartType": "autostart",
+  "files": [
+    "package.json",
+    "npm-shrinkwrap.json",
+    "config",
+    "manifest.json",
+    "permissions.json",
+    "rhmiData",
+    "javascript"
+  ],
+  "dependencies": {
+    "oap-sdk": "24.10.2"
+  },
+  "engines": {
+    "node": ">=8.7.0"
+  },
+  "oapAppSettings": {
+    "maxDiskUsage": 26214400,
+    "cpuLimit": 15,
+    "memoryThresholdKB": 98304,
+    "priority": "PRIO_MEDIUM",
+    "visibility": "FOREGROUND",
+    "latencyClass": "FOREGROUND",
+    "loggingId": "G38H",
+    "userLoginRequired": false,
+    "backgroundPriority": 150,
+    "someipManifest": "manifest.json"
+  }
+}
