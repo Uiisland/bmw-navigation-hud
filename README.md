@@ -12,7 +12,10 @@
 
 ## 实拍
 
-实拍图待补充。
+<img width="4032" height="3024" alt="微信图片_20261205153730_89_148" src="https://github.com/user-attachments/assets/eacbb310-9b09-4b36-85e0-d106c34b3d87" />
+<img width="4032" height="3024" alt="微信图片_20261205153731_90_148" src="https://github.com/user-attachments/assets/e9ef8cfb-c557-49f0-9c35-3233f9d07646" />
+
+
 
 <!-- 照片准备好后，可在此放入挡风玻璃 HUD 实拍、CarPlay 与 HUD 同屏对照、手机选区页面。 -->
 
