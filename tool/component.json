@@ -1,7 +1,7 @@
 {
   "id": "g38-hud-capture",
   "kind": "tool",
-  "version": "0.3.40",
+  "version": "0.3.41",
   "title": "BMW Navigation HUD Service",
   "description": "Local center display capture and HUD crop rendering",
   "mguHmi": [
@@ -16,7 +16,7 @@
       "path": "daemon.js",
       "from": "files/daemon.js",
       "mode": "0644",
-      "sha256": "6ec8199cfcd5ce004958056bf63311668b09b8ffd7c15869bb6a64c9b6342641"
+      "sha256": "767a067b9c47418169135d7fb19fb36f9273a3cfb5215ecd82842bacbb27e25b"
     },
     {
       "path": "frameAdapter.cjs",
@@ -58,7 +58,7 @@
       "path": "g38HudPerformance.cjs",
       "from": "files/g38HudPerformance.cjs",
       "mode": "0644",
-      "sha256": "30e94129828442eb44408dc36f923ad6e2f6eb910af4cd0482b919d97a6aeee7"
+      "sha256": "bb620d9acf010c0e9ccb5af9810cb5334c870ff8d3a055039d8aec4cc7c35d98"
     },
     {
       "path": "g38HudRuntime.cjs",
@@ -82,7 +82,7 @@
       "path": "g38HudVideo.cjs",
       "from": "files/g38HudVideo.cjs",
       "mode": "0644",
-      "sha256": "1c4d7b5228292b5011c2a2957bcd35d387a49229cee11b3d82f4d93c8715c415"
+      "sha256": "d3370907cdf4ff8e7594f82d8e81a37c41bcd2e44e829aed4785cb2ca948224e"
     },
     {
       "path": "g38JunctionMatte.cjs",
@@ -94,7 +94,7 @@
       "path": "g38PhoneCalibration.cjs",
       "from": "files/g38PhoneCalibration.cjs",
       "mode": "0644",
-      "sha256": "0640178a4f450733b13b07f634abb761d563940386ca00225a9813db3f870019"
+      "sha256": "b4b87550accaef9e0daf00a1868106e9d3a441fb5cb165c67860ef34bd7f1b88"
     },
     {
       "path": "g38PhoneFirewall.js",
@@ -106,7 +106,7 @@
       "path": "g38SecondMap.cjs",
       "from": "files/g38SecondMap.cjs",
       "mode": "0644",
-      "sha256": "46aa5202e085c851dc95ece64a1c49d88bd4d6eda8e3a7714c86520c45275ad7"
+      "sha256": "f672ac031f4688f6dd0eabd9050142e0a5e304aac7d903e0d3402eec10213c5f"
     },
     {
       "path": "hudPresenceMatcher.js",
@@ -154,7 +154,7 @@
       "path": "phone-calibration.html",
       "from": "files/phone-calibration.html",
       "mode": "0644",
-      "sha256": "1f6e4d23b51e15cedb2acf9b2762bc81bfc5e3acd1fdca925c5f43581ecd6352"
+      "sha256": "4f6bd74376d8a065c636dd9f1d081c2c9e67e78714022be45bf12df4e6c03ae1"
     },
     {
       "path": "replay-junction.rgba",

@@ -39,7 +39,7 @@ section{margin-top:20px}section output{color:#46efd4}input[type=range]{margin-to
 </section>
 <section aria-label="HUD 性能测试">
   <h2>HUD 性能测试</h2>
-  <p>同一条路线、同一选区，从相同位置各回放一次。每轮 60 秒，请包含实际出现放大图的路口。</p>
+  <p>停车后依次运行两轮，每轮 60 秒。两轮自动回放同一张画面。有第二路地图时取当前帧，否则使用内置样图。</p>
   <button id="perfRaw" type="button" disabled>关闭格式化 · 开始</button>
   <button id="perfFormatted" type="button" disabled>开启格式化 · 开始</button>
   <button id="perfStop" type="button" disabled>结束本轮</button>
@@ -165,6 +165,7 @@ async function saveSetting(payload, message) {
 save.onclick=()=>saveSetting({region:region.value,roi:box},'选区已保存');
 saveSize.onclick=()=>saveSetting({region:region.value,hudSize:Number(size.value)},'HUD 大小已应用');
 let perfReport, perfTimer, perfBusy=false;
+const perfInputName=input=>input==='carplaySnapshot'?'第二路地图定帧':'内置样图';
 function renderPerformance(report){
   perfReport=report;
   const active=report.active;
@@ -174,11 +175,12 @@ function renderPerformance(report){
   el('perfDownload').disabled=!complete.length;
   el('perfReset').disabled=perfBusy || Boolean(active) || !complete.length;
   el('perfStatus').textContent=active ?
-    (active.mode==='raw'?'关闭格式化':'开启格式化')+' · 剩余 '+Math.ceil(active.remainingMs/1000)+
+    (active.mode==='raw'?'关闭格式化':'开启格式化')+' · '+perfInputName(active.input)+' · 剩余 '+Math.ceil(active.remainingMs/1000)+
       ' 秒 · 已提交 '+active.counts.submittedFrames+' 帧' :
-    (complete.map(key=>(key==='raw'?'关闭格式化':'开启格式化')+' '+report.results[key].counts.submittedFrames+' 帧').join(' · ') || '等待开始');
+    (complete.map(key=>(key==='raw'?'关闭格式化':'开启格式化')+' '+report.results[key].counts.submittedFrames+' 帧（'+
+      perfInputName(report.results[key].source.input)+'）').join(' · ') || '等待开始');
   if (!active && complete.some(key=>!report.results[key].counts.submittedFrames)) {
-    el('perfStatus').textContent+=' · 有一轮未提交放大图，请在出现路口放大图的路段重测';
+    el('perfStatus').textContent+=' · 有一轮未提交画面，请确认 HUD 可用后重测';
   }
 }
 async function performanceRequest(action){

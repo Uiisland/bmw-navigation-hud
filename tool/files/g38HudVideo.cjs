@@ -108,4 +108,4 @@ function createHudVideo(renderer, width, height, onError) {
     close() { regions.clear(); release(); dirty = true; }
   };
 }
-module.exports = {createHudVideo};
+module.exports = {createHudVideo, makeAtlas};

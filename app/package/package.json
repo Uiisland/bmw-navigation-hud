@@ -1,6 +1,6 @@
 {
   "name": "kai_g38_hud",
-  "version": "0.3.40",
+  "version": "0.3.41",
   "description": "CarPlay 导航数据与高德图像引导 HUD",
   "main": "javascript/runner.js",
   "private": true,

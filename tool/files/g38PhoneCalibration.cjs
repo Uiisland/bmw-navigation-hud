@@ -147,7 +147,7 @@ function createPhoneCalibration(options) {
       } catch (error) { return json(409,{error:error.message}); }
     }
     if (req.method==='GET' && /^\/frame\/(center|junction)$/.test(req.url)) {
-      if (performance && performance.report().active) return json(409,{error:'性能测试中，暂暂停手机取帧'});
+      if (performance && performance.report().active) return json(409,{error:'性能测试中，暂停手机取帧'});
       try {
         let picture;
         if (req.url==='/frame/junction') {
