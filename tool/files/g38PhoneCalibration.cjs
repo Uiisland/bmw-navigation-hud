@@ -83,7 +83,7 @@ function shareCapture(open) {
 }
 
 function createPhoneCalibration(options) {
-  const {capture,secondMap,settings,save} = options;
+  const {capture,secondMap,settings,save,performance} = options;
   const page = fs.readFileSync(path.join(__dirname,'phone-calibration.html'));
   const chooseAddress = options.address || (() => {
     const hotspot = os.networkInterfaces().wlan_bridge || [];
@@ -119,6 +119,7 @@ function createPhoneCalibration(options) {
     session = null;
     clearTimeout(active.expiry);
     stopCapture(active);
+    if (performance) performance.stop('phoneClosed');
     active.server.close();
     active.sockets.forEach(socket => socket.destroy());
   }
@@ -135,7 +136,18 @@ function createPhoneCalibration(options) {
     if (req.method==='GET' && req.url==='/') return send(200,'text/html; charset=utf-8',page);
     if (req.headers.authorization !== 'Bearer '+active.token) return json(403,{error:'请重新扫描车机二维码'});
     if (req.method==='GET' && req.url==='/settings') return json(200,settings());
+    if (performance && req.method==='GET' && req.url==='/performance') return json(200,performance.report());
+    const command = /^\/performance\/(raw|formatted|stop|reset)$/.exec(req.url);
+    if (performance && req.method==='POST' && command) {
+      if (req.headers.origin !== 'http://'+active.host) return json(403,{error:'请求来源无效'});
+      try {
+        performance.command(command[1]);
+        stopCapture(active);
+        return json(200,performance.report());
+      } catch (error) { return json(409,{error:error.message}); }
+    }
     if (req.method==='GET' && /^\/frame\/(center|junction)$/.test(req.url)) {
+      if (performance && performance.report().active) return json(409,{error:'性能测试中，暂暂停手机取帧'});
       try {
         let picture;
         if (req.url==='/frame/junction') {
@@ -148,6 +160,7 @@ function createPhoneCalibration(options) {
       } catch (_) { return json(503,{error:'取帧暂不可用'}); }
     }
     if (req.method==='POST' && req.url==='/settings') {
+      if (performance && performance.report().active) return json(409,{error:'请先结束本轮性能测试'});
       if (req.headers.origin !== 'http://'+active.host ||
           req.headers['content-type'] !== 'application/json') return json(403,{error:'请求来源无效'});
       let body = '';
@@ -158,6 +171,7 @@ function createPhoneCalibration(options) {
       });
       req.on('end',() => {
         if (session !== active) return json(403,{error:'配对已关闭'});
+        if (performance && performance.report().active) return json(409,{error:'请先结束本轮性能测试'});
         try {
           const value = JSON.parse(body);
           if (!EDITABLE_REGIONS.includes(value.region)) throw Error('未知选区');

@@ -9,6 +9,8 @@ const { createHudRuntime } = require('./g38HudRuntime.cjs');
 const { createHudControls } = require('./g38HudControls.cjs');
 const { createHudLayers, calibrationMs } = require('./g38HudLayers.cjs');
 const { createHudVideo } = require('./g38HudVideo.cjs');
+const { createHudPerformance, elapsedMs } = require('./g38HudPerformance.cjs');
+const { createJunctionMatte } = require('./g38JunctionMatte.cjs');
 const { createPhoneCalibration, shareCapture } = require('./g38PhoneCalibration.cjs');
 const { createMenu } = require('./g38HudMenu.cjs');
 const { DEFAULT_CROPS } = require('./g38HudSettings.cjs');
@@ -83,12 +85,61 @@ function createController(deps) {
   let sportMode = false;
   // Route state outlives the HUD lease and temporary data/capture outages.
   let protocolLanesSeen = false;
+  const performance = createHudPerformance(() =>
+    deps.secondMap && deps.secondMap.counters ? deps.secondMap.counters() : {});
+  let matte;
 
   function secondImage() {
+    const test = performance.current();
+    if (test && output === video) return testSecondImage(test);
+    matte = null;
     const image = deps.secondMap && deps.secondMap.image(controls.snapshot().secondMap);
     if (image) return hud.show('junction', Object.assign(image,{expiresAt:Date.now()+1500}));
     else hud.clear('junction');
     return Boolean(image);
+  }
+
+  function testSecondImage(test) {
+    const counts = test.counts;
+    counts.polls++;
+    const latest = deps.secondMap.latest();
+    if (!latest || latest.expired) {
+      counts[latest ? 'expiredPolls' : 'missingPolls']++;
+      hud.clear('junction');
+      return false;
+    }
+    if (latest.sequence === test.lastFrame) {
+      counts.repeatedPolls++;
+    }
+    test.lastFrame = latest.sequence;
+    try {
+      const cropStart = process.hrtime();
+      const image = deps.secondMap.image(test.roi);
+      if (!image) {
+        counts.expiredPolls++;
+        hud.clear('junction');
+        return false;
+      }
+      test.timing.crop.push(elapsedMs(cropStart));
+      if (test.mode === 'formatted') {
+        const start = process.hrtime();
+        if (!matte) matte = createJunctionMatte(image.width,image.height);
+        matte(new Uint8ClampedArray(image.rgba.buffer,image.rgba.byteOffset,image.rgba.byteLength));
+        test.timing.format.push(elapsedMs(start));
+      }
+      counts.processedFrames++;
+      const queued = process.hrtime();
+      const shown = hud.show('junction',Object.assign(image,{expiresAt:Date.now()+1500}));
+      if (shown) {
+        counts.queuedFrames++;
+        video.measureJunction(image.rgba,(composeMs,submitMs,accepted) =>
+          performance.submitted(test,queued,latest.arrival,composeMs,submitMs,accepted));
+      }
+      return shown;
+    } catch (error) {
+      counts.frameErrors++;
+      throw error;
+    }
   }
   const frameHd = {width:1920,height:720};
   const runtime = createHudRuntime(Object.assign({}, frameHd, {
@@ -108,6 +159,19 @@ function createController(deps) {
     return Object.assign(controls.snapshot(),{defaults:DEFAULT_CROPS});
   }
   const phone = createPhoneCalibration({capture:deps.capture,secondMap:deps.secondMap,
+    performance:{
+      report:performance.report,
+      stop(reason) { performance.stop(reason); matte=null; },
+      command(action) {
+        if (action==='reset') performance.reset();
+        else if (action==='stop') performance.stop('stopped');
+        else {
+          if (!deps.secondMap || !deps.secondMap.latest) throw Error('第二路地图解码器不可用');
+          performance.start(action,controls.snapshot().secondMap);
+        }
+        matte=null;
+      }
+    },
     settings:phoneSettings,save(value) { controls.savePhone(value); return phoneSettings(); }});
 
   function stop(text) {

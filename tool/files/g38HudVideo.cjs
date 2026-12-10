@@ -1,5 +1,7 @@
 'use strict';
 
+const {elapsedMs} = require('./g38HudPerformance.cjs');
+
 // The renderer expects luma followed by rows containing U and V side by side.
 function makeAtlas(rgb, w, h, atlas) {
   for (let y = 0; y < h; y += 2) {
@@ -46,16 +48,20 @@ function createHudVideo(renderer, width, height, onError) {
   const regions = new Set();
   let timer, ref, rgb, atlas, dirty = true, sentAt = 0;
   let sequence = 0;
+  let measuredFrame;
   function release() {
     clearInterval(timer);
     timer = null;
     if (ref != null) renderer.drop(ref);
     ref = rgb = atlas = null;
     sentAt = 0;
+    measuredFrame = null;
   }
   function flush() {
     if (!regions.size) return release();
     if (!dirty && Date.now()-sentAt < 1500) return;
+    const measure = dirty && measuredFrame;
+    const composeStart = measure && process.hrtime();
     if (!atlas) {
       rgb = Buffer.alloc(width*height*3);
       atlas = Buffer.alloc(width*height*3/2);
@@ -66,10 +72,19 @@ function createHudVideo(renderer, width, height, onError) {
       makeAtlas(rgb,width,height,atlas);
       dirty = false;
     }
-    if (ref == null) ref = renderer.video({target:'hud',klass:'content',contend:1,yield:1,
+    const composeMs = measure && elapsedMs(composeStart);
+    const submitStart = measure && process.hrtime();
+    let accepted = false;
+    measuredFrame = null;
+    try {
+      if (ref == null) ref = renderer.video({target:'hud',klass:'content',contend:1,yield:1,
       x:0,y:0,w:width,h:height,vw:width,vh:height,fps:8});
-    if (!ref) throw Error('渲染器拒绝创建 HUD 视频层');
-    if (renderer.frame(ref,atlas,++sequence)) sentAt = Date.now();
+      if (!ref) throw Error('渲染器拒绝创建 HUD 视频层');
+      accepted = renderer.frame(ref,atlas,++sequence);
+      if (accepted) sentAt = Date.now();
+    } finally {
+      if (measure) measure.done(composeMs,elapsedMs(submitStart),accepted);
+    }
   }
   return {
     image(box) {
@@ -81,7 +96,15 @@ function createHudVideo(renderer, width, height, onError) {
       return region;
     },
     pixels(region,area,bytes) { region.bytes = bytes; dirty = true; return true; },
-    drop(region) { regions.delete(region); dirty = true; },
+    measureJunction(bytes, done) {
+      const region = Array.from(regions).find(region => region.bytes === bytes);
+      if (region) measuredFrame = {done,region};
+    },
+    drop(region) {
+      regions.delete(region);
+      if (measuredFrame && measuredFrame.region === region) measuredFrame = null;
+      dirty = true;
+    },
     close() { regions.clear(); release(); dirty = true; }
   };
 }

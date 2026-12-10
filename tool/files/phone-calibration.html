@@ -37,6 +37,16 @@ section{margin-top:20px}section output{color:#46efd4}input[type=range]{margin-to
   <input id="hudSize" type="range" min="50" max="150" step="5" value="100" disabled>
   <button id="saveSize" type="button" disabled>应用 HUD 大小</button>
 </section>
+<section aria-label="HUD 性能测试">
+  <h2>HUD 性能测试</h2>
+  <p>同一条路线、同一选区，从相同位置各回放一次。每轮 60 秒，请包含实际出现放大图的路口。</p>
+  <button id="perfRaw" type="button" disabled>关闭格式化 · 开始</button>
+  <button id="perfFormatted" type="button" disabled>开启格式化 · 开始</button>
+  <button id="perfStop" type="button" disabled>结束本轮</button>
+  <button id="perfDownload" type="button" disabled>导出报告</button>
+  <button id="perfReset" type="button" disabled>重置结果</button>
+  <p id="perfStatus" role="status"></p>
+</section>
 <p id="status" role="status"></p>
 </main>
 <script>
@@ -118,6 +128,10 @@ async function request(url, opts){
   return response;
 }
 async function refresh(){
+  if (perfReport && perfReport.active) {
+    setTimeout(refresh,1000);
+    return;
+  }
   const key=region.value;
   if (key==='trip') {
     setTimeout(refresh,1000);
@@ -150,6 +164,60 @@ async function saveSetting(payload, message) {
 }
 save.onclick=()=>saveSetting({region:region.value,roi:box},'选区已保存');
 saveSize.onclick=()=>saveSetting({region:region.value,hudSize:Number(size.value)},'HUD 大小已应用');
+let perfReport, perfTimer, perfBusy=false;
+function renderPerformance(report){
+  perfReport=report;
+  const active=report.active;
+  const complete=Object.keys(report.results);
+  el('perfRaw').disabled=el('perfFormatted').disabled=perfBusy || Boolean(active);
+  el('perfStop').disabled=perfBusy || !active;
+  el('perfDownload').disabled=!complete.length;
+  el('perfReset').disabled=perfBusy || Boolean(active) || !complete.length;
+  el('perfStatus').textContent=active ?
+    (active.mode==='raw'?'关闭格式化':'开启格式化')+' · 剩余 '+Math.ceil(active.remainingMs/1000)+
+      ' 秒 · 已提交 '+active.counts.submittedFrames+' 帧' :
+    (complete.map(key=>(key==='raw'?'关闭格式化':'开启格式化')+' '+report.results[key].counts.submittedFrames+' 帧').join(' · ') || '等待开始');
+  if (!active && complete.some(key=>!report.results[key].counts.submittedFrames)) {
+    el('perfStatus').textContent+=' · 有一轮未提交放大图，请在出现路口放大图的路段重测';
+  }
+}
+async function performanceRequest(action){
+  if (perfBusy) return;
+  clearTimeout(perfTimer);
+  perfBusy=true;
+  if (perfReport) renderPerformance(perfReport);
+  try {
+    const response=await request('/performance'+(action?'/'+action:''),action?{method:'POST',headers}:undefined);
+    perfReport=await response.json();
+  } catch(error){
+    el('perfStatus').textContent=error.message;
+    perfBusy=false;
+    if (perfReport) {
+      const message=error.message;
+      renderPerformance(perfReport);
+      el('perfStatus').textContent=message;
+    }
+    if(perfReport && perfReport.active) perfTimer=setTimeout(performanceRequest,1000);
+    return;
+  }
+  perfBusy=false;
+  renderPerformance(perfReport);
+  if (perfReport.active) perfTimer=setTimeout(performanceRequest,1000);
+}
+el('perfRaw').onclick=()=>performanceRequest('raw');
+el('perfFormatted').onclick=()=>performanceRequest('formatted');
+el('perfStop').onclick=()=>performanceRequest('stop');
+el('perfReset').onclick=()=>performanceRequest('reset');
+el('perfDownload').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(perfReport,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='hud-performance-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 (async()=>{
   try{
     settings=await (await request('/settings')).json();
@@ -157,6 +225,7 @@ saveSize.onclick=()=>saveSetting({region:region.value,hudSize:Number(size.value)
     size.disabled=false;
     saveSize.disabled=false;
     refresh();
+    performanceRequest();
   }catch(error){saveMessage=error.message;showStatus();}
 })();
 </script>

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "kai_g38_hud",
-  "version": "0.3.39",
+  "version": "0.3.40",
   "tree": "package",
   "modules": [
     "src/app.js",

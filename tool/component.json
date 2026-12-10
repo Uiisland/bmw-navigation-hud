@@ -1,7 +1,7 @@
 {
   "id": "g38-hud-capture",
   "kind": "tool",
-  "version": "0.3.39",
+  "version": "0.3.40",
   "title": "BMW Navigation HUD Service",
   "description": "Local center display capture and HUD crop rendering",
   "mguHmi": [
@@ -16,7 +16,7 @@
       "path": "daemon.js",
       "from": "files/daemon.js",
       "mode": "0644",
-      "sha256": "64f44bbbd03ca440bfd422b6bcee242fdde77a5723f5f4e451e1f0a7684beec2"
+      "sha256": "6ec8199cfcd5ce004958056bf63311668b09b8ffd7c15869bb6a64c9b6342641"
     },
     {
       "path": "frameAdapter.cjs",
@@ -55,6 +55,12 @@
       "sha256": "f1fda9f09c3b4088d1b69b2b56236ac314adfb9d98380e40ec09e9726bee4598"
     },
     {
+      "path": "g38HudPerformance.cjs",
+      "from": "files/g38HudPerformance.cjs",
+      "mode": "0644",
+      "sha256": "30e94129828442eb44408dc36f923ad6e2f6eb910af4cd0482b919d97a6aeee7"
+    },
+    {
       "path": "g38HudRuntime.cjs",
       "from": "files/g38HudRuntime.cjs",
       "mode": "0644",
@@ -76,13 +82,19 @@
       "path": "g38HudVideo.cjs",
       "from": "files/g38HudVideo.cjs",
       "mode": "0644",
-      "sha256": "cb6448ebe2e66b21de996f5a76f3e5724ab2b4aed64a5afcf6e039338107db38"
+      "sha256": "1c4d7b5228292b5011c2a2957bcd35d387a49229cee11b3d82f4d93c8715c415"
+    },
+    {
+      "path": "g38JunctionMatte.cjs",
+      "from": "files/g38JunctionMatte.cjs",
+      "mode": "0644",
+      "sha256": "7984dbf68b590aae47c729f5617c001156ced7510bbf2dffc850519c412b9913"
     },
     {
       "path": "g38PhoneCalibration.cjs",
       "from": "files/g38PhoneCalibration.cjs",
       "mode": "0644",
-      "sha256": "02b46b00d60d59a64c88a07a48433cce413f5231a132a44fd916a614f45b36b1"
+      "sha256": "0640178a4f450733b13b07f634abb761d563940386ca00225a9813db3f870019"
     },
     {
       "path": "g38PhoneFirewall.js",
@@ -94,7 +106,7 @@
       "path": "g38SecondMap.cjs",
       "from": "files/g38SecondMap.cjs",
       "mode": "0644",
-      "sha256": "41666684ff1ac91cab732598f107cb6c325170678d6fff3de49433a7b37008be"
+      "sha256": "46aa5202e085c851dc95ece64a1c49d88bd4d6eda8e3a7714c86520c45275ad7"
     },
     {
       "path": "hudPresenceMatcher.js",
@@ -142,7 +154,7 @@
       "path": "phone-calibration.html",
       "from": "files/phone-calibration.html",
       "mode": "0644",
-      "sha256": "8823ddab1b8aeee2b0120ced55a68d7eed170dacf782d943b1c33a827b683d0e"
+      "sha256": "1f6e4d23b51e15cedb2acf9b2762bc81bfc5e3acd1fdca925c5f43581ecd6352"
     },
     {
       "path": "replay-junction.rgba",
