@@ -4,8 +4,8 @@ from PIL import Image,ImageDraw
 
 base=Path(__file__).resolve().parent
 dist=base/'dist'
-version='0.3.41'
-tool_version='0.3.41'
+version='0.3.42'
+tool_version='0.3.42'
 app_id='kai_g38_hud'
 tool_id='g38-hud-capture'
 app_title='BMW 导航 HUD'

@@ -4,13 +4,13 @@
     {
       "id": "g38-hud-capture",
       "kind": "tool",
-      "version": "0.3.41",
+      "version": "0.3.42",
       "title": "BMW Navigation HUD Service",
       "artifact": {
-        "name": "g38-hud-capture@0.3.41.tgz",
-        "url": "https://github.com/Uiisland/bmw-navigation-hud/releases/download/v0.3.41-hud-perf/g38-hud-capture%400.3.41.tgz",
-        "size": 7478996,
-        "sha256": "8372a8355dfddc0bb778ed2be7054acca6254fa993ebbf9dec48e06931632bec"
+        "name": "g38-hud-capture@0.3.42.tgz",
+        "url": "https://github.com/Uiisland/bmw-navigation-hud/releases/download/v0.3.42-hud-perf/g38-hud-capture%400.3.42.tgz",
+        "size": 7478926,
+        "sha256": "74807b7e503c4bcb7d99a314686eae1e227b1a63966ccc6c7de8effd5b696036"
       },
       "mguHmi": [
         "ID7"
@@ -24,13 +24,13 @@
     {
       "id": "kai_g38_hud",
       "kind": "app",
-      "version": "0.3.41",
+      "version": "0.3.42",
       "title": "BMW 导航 HUD",
       "artifact": {
-        "name": "kai_g38_hud@0.3.41.tgz",
-        "url": "https://github.com/Uiisland/bmw-navigation-hud/releases/download/v0.3.41-hud-perf/kai_g38_hud%400.3.41.tgz",
+        "name": "kai_g38_hud@0.3.42.tgz",
+        "url": "https://github.com/Uiisland/bmw-navigation-hud/releases/download/v0.3.42-hud-perf/kai_g38_hud%400.3.42.tgz",
         "size": 26870,
-        "sha256": "19dc950a107c17321828e53cfce5683f01059138c0dc1455ca90fc24ba9ad207"
+        "sha256": "64371f84b1b350deb074b36c7f17b56706f1a9b147cd609c626d46c8d5a328d9"
       },
       "mguHmi": [
         "ID7"
@@ -38,7 +38,7 @@
       "uninstallable": true,
       "build": "unit",
       "requires": {
-        "g38-hud-capture": "0.3.41"
+        "g38-hud-capture": "0.3.42"
       }
     }
   ]

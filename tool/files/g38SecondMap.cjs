@@ -87,16 +87,17 @@ function openSecondMap(root) {
   const probeDir=path.join(dir,'probe');
   fs.mkdirSync(probeDir,0o700);
   let delivered=0;
-  let socket, child, timer, frame, stamp=0, closed=false, status='等待第二路地图';
+  let socket, child, timer, frame, arrival, stamp=0, closed=false, status='等待第二路地图';
   const server=net.createServer(peer=>{
     if (closed || socket) return peer.destroy();
     socket=peer; status='第二路解码器已连接 · 等待地图首帧';
-    receive(peer,value=>{frame=value; stamp=Date.now(); if(value) {delivered++;status='第二路画面已中断';}});
+    receive(peer,value=>{frame=value; stamp=Date.now(); if(value) {
+      arrival=process.hrtime(); delivered++; status='第二路画面已中断';
+    }});
     peer.on('close',()=>{socket=null;frame=null;});
   });
   function start() {
     if (closed) return;
-    delivered=0;
     try {fs.unlinkSync(path.join(probeDir,'probe.txt'));} catch (_) {}
     const config={render_socket:sink,socket_path:path.join(dir,'ctl.sock'),socket_mode:'0600',
       fifo_path:path.join(probeDir,'input'),carplay_group:'',udp_port:0,tex_size:'544x240',picture_fps:4,target_fps:4,hud_fps:4,
@@ -136,7 +137,10 @@ function openSecondMap(root) {
   server.listen(sink,start);
   return {
     image(roi) {return frame && Date.now()-stamp<2000 ? cropAtlas(frame,roi) : null;},
-    snapshot() {return frame && Date.now()-stamp<2000 ? Buffer.from(frame) : null;},
+    latest() {
+      return frame ? {sequence:delivered, arrival, expired:Date.now()-stamp>=2000} : null;
+    },
+    delivered:() => delivered,
     status() {
       if (child) {
         try {

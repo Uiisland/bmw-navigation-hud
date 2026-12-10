@@ -16,7 +16,7 @@ function summary(values) {
     p95Ms:round(sorted[Math.ceil(sorted.length*.95)-1])};
 }
 
-function createHudPerformance(onTimeout) {
+function createHudPerformance(onTimeout, delivered) {
   let active, deadline, memoryTimer;
   const results = {};
 
@@ -35,8 +35,8 @@ function createHudPerformance(onTimeout) {
     const ms = elapsedMs(test.clock);
     results[test.mode] = {
       reason, startedAt:new Date(test.startedAt).toISOString(), durationMs:round(ms), roi:test.roi,
-      source:{input:test.input,width:544,height:240,framesPerSecond:4}, hud:{width:800,height:480},
-      counts:test.counts,
+      source:{input:'carplayLive',width:544,height:240,pollHz:4}, hud:{width:800,height:480},
+      counts:Object.assign({},test.counts,{delivered:delivered()-test.deliveredAtStart}),
       timing:Object.keys(test.timing).reduce((out,key) => {
         out[key]=summary(test.timing[key]);
         return out;
@@ -47,35 +47,37 @@ function createHudPerformance(onTimeout) {
   }
 
   return {
-    start(mode, roi, input) {
+    start(mode, roi) {
       if (active) throw Error('已有一轮测试正在进行');
       const other = results[mode==='raw' ? 'formatted' : 'raw'];
       if (other && JSON.stringify(other.roi)!==JSON.stringify(roi)) {
         throw Error('两轮测试须使用同一放大图选区，请重置报告后再开始');
       }
       const rss = process.memoryUsage().rss;
-      active = {mode, roi:Object.assign({},roi), input, rss, peakRss:rss, clock:process.hrtime(),
+      active = {mode, roi:Object.assign({},roi), rss, peakRss:rss, clock:process.hrtime(),
+        deliveredAtStart:delivered(), lastSequence:null,
         startedAt:Date.now(), cpu:process.cpuUsage(),
-        counts:{replayedFrames:0, waitingForRenderer:0, processedFrames:0, queuedFrames:0,
+        counts:{missingPolls:0, expiredPolls:0, repeatedFrames:0, waitingForRenderer:0, processedFrames:0, queuedFrames:0,
           submittedFrames:0, submitFailures:0, frameErrors:0},
-        timing:{crop:[], format:[], compose:[], submit:[], queueToSubmit:[]}};
+        timing:{crop:[], format:[], compose:[], submit:[], queueToSubmit:[], sourceToSubmit:[]}};
       memoryTimer = setInterval(sampleMemory,1000);
       deadline = setTimeout(onTimeout,duration);
     },
     stop,
     reset() { stop('reset'); delete results.raw; delete results.formatted; },
     current:() => active,
-    submitted(test, queued, composeMs, submitMs, accepted) {
+    submitted(test, queued, arrival, composeMs, submitMs, accepted) {
       if (active!==test) return;
       test.timing.compose.push(composeMs);
       test.timing.submit.push(submitMs);
       if (accepted) {
         test.counts.submittedFrames++;
         test.timing.queueToSubmit.push(elapsedMs(queued));
+        test.timing.sourceToSubmit.push(elapsedMs(arrival));
       } else test.counts.submitFailures++;
     },
-    report:() => ({schema:2, windowMs:duration, results,
-      active:active ? {mode:active.mode, input:active.input, remainingMs:Math.max(0,duration-elapsedMs(active.clock)),
+    report:() => ({schema:3, windowMs:duration, results,
+      active:active ? {mode:active.mode, remainingMs:Math.max(0,duration-elapsedMs(active.clock)),
         counts:active.counts} : null})
   };
 }

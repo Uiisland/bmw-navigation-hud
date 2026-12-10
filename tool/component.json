@@ -1,7 +1,7 @@
 {
   "id": "g38-hud-capture",
   "kind": "tool",
-  "version": "0.3.41",
+  "version": "0.3.42",
   "title": "BMW Navigation HUD Service",
   "description": "Local center display capture and HUD crop rendering",
   "mguHmi": [
@@ -16,7 +16,7 @@
       "path": "daemon.js",
       "from": "files/daemon.js",
       "mode": "0644",
-      "sha256": "767a067b9c47418169135d7fb19fb36f9273a3cfb5215ecd82842bacbb27e25b"
+      "sha256": "af78f08cb56fa1742eed86cd64125af0ebf66e4b1e1353f53bd358cb9aecf05c"
     },
     {
       "path": "frameAdapter.cjs",
@@ -58,7 +58,7 @@
       "path": "g38HudPerformance.cjs",
       "from": "files/g38HudPerformance.cjs",
       "mode": "0644",
-      "sha256": "bb620d9acf010c0e9ccb5af9810cb5334c870ff8d3a055039d8aec4cc7c35d98"
+      "sha256": "2ecd2b1ea05e395f973a7eb63a4e6a0619c6a81b6f4880991d250d668ec5c5e6"
     },
     {
       "path": "g38HudRuntime.cjs",
@@ -82,7 +82,7 @@
       "path": "g38HudVideo.cjs",
       "from": "files/g38HudVideo.cjs",
       "mode": "0644",
-      "sha256": "d3370907cdf4ff8e7594f82d8e81a37c41bcd2e44e829aed4785cb2ca948224e"
+      "sha256": "6f93086c2ed529bd79bb000f28bd30d295d0f6f8d205de01431a825c55fd4032"
     },
     {
       "path": "g38JunctionMatte.cjs",
@@ -106,7 +106,7 @@
       "path": "g38SecondMap.cjs",
       "from": "files/g38SecondMap.cjs",
       "mode": "0644",
-      "sha256": "f672ac031f4688f6dd0eabd9050142e0a5e304aac7d903e0d3402eec10213c5f"
+      "sha256": "9b1700c68780ed39c7ae8c61de0143c6fde29f75a4fb60e2a286a9a3a82834c5"
     },
     {
       "path": "hudPresenceMatcher.js",
@@ -154,7 +154,7 @@
       "path": "phone-calibration.html",
       "from": "files/phone-calibration.html",
       "mode": "0644",
-      "sha256": "4f6bd74376d8a065c636dd9f1d081c2c9e67e78714022be45bf12df4e6c03ae1"
+      "sha256": "5b4fa8b6c84257c2f1d55a173280a0941e7ef5350017f156e54021892b7771be"
     },
     {
       "path": "replay-junction.rgba",

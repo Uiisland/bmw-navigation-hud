@@ -8,8 +8,7 @@ const crypto = require('crypto');
 const { createHudRuntime } = require('./g38HudRuntime.cjs');
 const { createHudControls } = require('./g38HudControls.cjs');
 const { createHudLayers, calibrationMs } = require('./g38HudLayers.cjs');
-const { createHudVideo, makeAtlas } = require('./g38HudVideo.cjs');
-const { cropAtlas } = require('./g38SecondMap.cjs');
+const { createHudVideo } = require('./g38HudVideo.cjs');
 const { createHudPerformance, elapsedMs } = require('./g38HudPerformance.cjs');
 const { createJunctionMatte } = require('./g38JunctionMatte.cjs');
 const { createPhoneCalibration, shareCapture } = require('./g38PhoneCalibration.cjs');
@@ -68,23 +67,6 @@ function createRenderer() {
   };
 }
 
-function makeTestMap() {
-  const width=544, height=240, mapWidth=210;
-  const map=fs.readFileSync(path.join(__dirname,'replay-junction.rgba'));
-  const rgb=Buffer.alloc(width*height*3);
-  for (let y=0;y<height;y++) {
-    for (let x=0;x<width;x++) {
-      const mapX=Math.max(0,Math.min(143,Math.floor((x-(width-mapWidth)/2)*144/mapWidth)));
-      const src=(Math.floor(y*164/height)*144+mapX)*4;
-      const dst=(y*width+x)*3;
-      rgb[dst]=map[src]; rgb[dst+1]=map[src+1]; rgb[dst+2]=map[src+2];
-    }
-  }
-  const atlas=Buffer.alloc(width*height*3/2);
-  makeAtlas(rgb,width,height,atlas);
-  return atlas;
-}
-
 function createController(deps) {
   const renderer = deps.renderer;
   const now = deps.now || Date.now;
@@ -103,8 +85,9 @@ function createController(deps) {
   let sportMode = false;
   // Route state outlives the HUD lease and temporary data/capture outages.
   let protocolLanesSeen = false;
-  const performance = createHudPerformance(() => stop('HUD 性能测试完成','completed'));
-  let performanceInput, matte;
+  const performance = createHudPerformance(() => stop('HUD 性能测试完成','completed'),
+    () => deps.secondMap.delivered());
+  let matte;
 
   function secondImage() {
     const image = deps.secondMap && deps.secondMap.image(controls.snapshot().secondMap);
@@ -115,10 +98,22 @@ function createController(deps) {
 
   function testSecondImage(test) {
     const counts = test.counts;
-    counts.replayedFrames++;
+    const latest=deps.secondMap.latest();
+    if (!latest || latest.expired) {
+      counts[latest ? 'expiredPolls' : 'missingPolls']++;
+      hud.clear('junction');
+      return false;
+    }
+    if (test.lastSequence===latest.sequence) counts.repeatedFrames++;
+    test.lastSequence=latest.sequence;
     try {
       const cropStart = process.hrtime();
-      const image = cropAtlas(performanceInput.atlas,test.roi);
+      const image = deps.secondMap.image(test.roi);
+      if (!image) {
+        counts.expiredPolls++;
+        hud.clear('junction');
+        return false;
+      }
       test.timing.crop.push(elapsedMs(cropStart));
       if (test.mode === 'formatted') {
         const start = process.hrtime();
@@ -132,7 +127,7 @@ function createController(deps) {
       if (shown) {
         counts.queuedFrames++;
         video.measureJunction(image.rgba,(composeMs,submitMs,accepted) =>
-          performance.submitted(test,queued,composeMs,submitMs,accepted));
+          performance.submitted(test,queued,latest.arrival,composeMs,submitMs,accepted));
       }
       return shown;
     } catch (error) {
@@ -162,16 +157,12 @@ function createController(deps) {
       report:performance.report,
       stop(reason) {
         if (performance.current()) stop('HUD 性能测试已结束',reason);
-        performanceInput=null;
         performance.reset();
       },
       command(action) {
         if (action==='reset' || action==='stop') {
           if (performance.current()) stop('HUD 性能测试已结束','stopped');
-          if (action==='reset') {
-            performance.reset();
-            performanceInput=null;
-          }
+          if (action==='reset') performance.reset();
           return;
         }
         startPerformance(action);
@@ -207,16 +198,14 @@ function createController(deps) {
   function startPerformance(mode) {
     if (sportMode) throw Error('请退出 Sport 模式后开始测试');
     if (performance.current()) throw Error('已有一轮测试正在进行');
-    if (!performanceInput) {
-      const snapshot=deps.secondMap && deps.secondMap.snapshot && deps.secondMap.snapshot();
-      performanceInput={type:snapshot ? 'carplaySnapshot' : 'builtInSample',
-        atlas:snapshot || makeTestMap()};
-    }
+    if (!deps.secondMap || !deps.secondMap.latest) throw Error('第二路地图解码器不可用');
+    const latest=deps.secondMap.latest();
+    if (!latest || latest.expired) throw Error('等待第二路地图，请先确认仪表盘有地图画面');
     startLive();
     const active=run;
     active.performance=true;
     try {
-      performance.start(mode,controls.snapshot().secondMap,performanceInput.type);
+      performance.start(mode,controls.snapshot().secondMap);
       requestHudPermit({lease:active.lease});
       if (run!==active) throw Error(message);
       const refresh=()=>{
